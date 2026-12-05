@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .                      # build the image from our Dockerfile
+    ports:
+      - "8000:8000"               # the ONLY published port
+    environment:
+      DATABASE_URL: postgresql://shortener:shortener@db:5432/shortener   # "db" = service name → DNS
+      BASE_URL: http://localhost:8000
+    depends_on:
+      db:
+        condition: service_healthy   # wait until Postgres actually accepts connections
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: shortener
+      POSTGRES_PASSWORD: shortener   # dev only; real secrets come later
+      POSTGRES_DB: shortener
+    volumes:
+      - pgdata:/var/lib/postgresql/data                         # data survives container deletion
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro   # schema, runs on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shortener -d shortener"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    # no "ports:" → Postgres is reachable only from inside the Compose network
+
+volumes:
+  pgdata:
