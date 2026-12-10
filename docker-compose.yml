@@ -6,9 +6,12 @@ services:
     environment:
       DATABASE_URL: postgresql://shortener:shortener@db:5432/shortener   # "db" = service name → DNS
       BASE_URL: http://localhost:8000
+      REDIS_URL: redis://redis:6379/0   # "redis" = service name → DNS
     depends_on:
       db:
         condition: service_healthy   # wait until Postgres actually accepts connections
+      redis:
+        condition: service_started   # NOT service_healthy: the app must start even if Redis is down (fail open)
     restart: unless-stopped
 
   db:
@@ -27,6 +30,19 @@ services:
       retries: 5
     restart: unless-stopped
     # no "ports:" → Postgres is reachable only from inside the Compose network
+
+  redis:
+    image: redis:8-alpine
+    # Pure cache: 64 MB cap, evict least-recently-used keys when full, no saving to disk
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru",
+              "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    # no "ports:" → like Postgres, reachable only inside the Compose network
 
 volumes:
   pgdata:
