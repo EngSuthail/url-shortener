@@ -1,0 +1,66 @@
+name: CI
+
+# WHEN: on every pull request, and on every push to main (i.e. after a merge)
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  # 1) Fast tests with fake Postgres/Redis: the app's logic
+  test:
+    name: Unit & API tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7          # download the repo onto the runner VM
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"           # same as the Dockerfile
+          cache: pip                       # reuse downloaded packages between runs
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
+
+  # 2) The real app against REAL Postgres + Redis: SQL, schema, config glue
+  integration:
+    name: Integration tests (real Postgres + Redis)
+    runs-on: ubuntu-latest
+    services:                              # containers GitHub starts next to this job
+      postgres:
+        image: postgres:17-alpine          # same image as docker-compose.yml
+        env:
+          POSTGRES_USER: shortener
+          POSTGRES_PASSWORD: shortener
+          POSTGRES_DB: shortener
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U shortener -d shortener"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://shortener:shortener@localhost:5432/shortener
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Load the schema (db/init.sql)
+        run: python -c "import os, psycopg; psycopg.connect(os.environ['DATABASE_URL'], autocommit=True).execute(open('db/init.sql').read())"
+      - run: pytest -m integration -v
+
+  # 3) The production image still builds
+  docker-build:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t url-shortener:ci .
