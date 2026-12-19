@@ -1,5 +1,7 @@
 # url-shortener
 
+[![CI](https://github.com/EngSuthail/url-shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/EngSuthail/url-shortener/actions/workflows/ci.yml)
+
 A small URL shortener built and run as a **Site Reliability Engineering (SRE) / DevOps practice project**.
 
 The app itself is simple on purpose. The focus is on how it is **built, shipped, monitored, load-tested and recovered when it fails**: the work an SRE does every day.
