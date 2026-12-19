@@ -16,6 +16,6 @@ async def insert_link(code: str, long_url: str) -> None:
 
 async def get_long_url(code: str) -> str | None:
     async with pool.connection() as conn:
-        cur = await conn.execute("SELECT long_url FROM linkz WHERE code = %s", (code,))
+        cur = await conn.execute("SELECT long_url FROM links WHERE code = %s", (code,))
         row = await cur.fetchone()
         return row[0] if row else None
