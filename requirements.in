@@ -1,0 +1,9 @@
+# What WE want. Edit this file, then run:  pip-compile --strip-extras requirements.in
+# requirements.txt is GENERATED from this file - never edit it by hand.
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+psycopg[binary,pool]==3.3.9
+psycopg-pool==3.3.3
+redis==8.2.0
+# Not used directly: 1.46.0 broke the app in issue #1, so keep this cap until we test a newer one
+opentelemetry-api==1.45.3
