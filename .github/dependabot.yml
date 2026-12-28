@@ -1,0 +1,19 @@
+# Dependabot: a GitHub bot that opens PRs to update our dependencies.
+# Every Dependabot PR goes through CI + the ruleset like any other PR.
+version: 2
+updates:
+  # Python packages (understands requirements.in -> requirements.txt from pip-compile)
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      python-packages:        # one combined PR per week instead of one PR per package
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+
+  # The GitHub Actions we use (actions/checkout, actions/setup-python)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

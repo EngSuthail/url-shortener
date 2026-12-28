@@ -1,0 +1,25 @@
+name: Security
+
+# WHEN: on every PR, after every merge to main, AND once a week on a schedule,
+# because new vulnerabilities get published even when our code doesn't change.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 2 * * 1"   # Mondays 02:30 UTC = 08:00 in Sri Lanka
+  workflow_dispatch:        # adds a "Run workflow" button in the Actions tab
+
+jobs:
+  audit:
+    name: Dependency audit (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit==2.10.1
+      # Checks every pinned package (prod + dev) against public vulnerability databases.
+      # Exits with an error -> red job if anything known-vulnerable is found.
+      - run: pip-audit -r requirements-dev.txt --progress-spinner off
