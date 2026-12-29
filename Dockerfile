@@ -6,9 +6,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /code
 
-# 1) Dependencies first: this layer is cached until requirements.txt changes
+# 1) Dependencies first: this layer is cached until requirements.txt changes.
+#    The cache mount keeps pip's downloads on the build machine between builds, so a
+#    rebuild only downloads packages that changed (saves data); it is not in the image.
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r requirements.txt
 
 # 2) Then the app code (changes often)
 COPY app ./app

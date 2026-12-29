@@ -5,5 +5,6 @@ uvicorn[standard]==0.58.0
 psycopg[binary,pool]==3.3.11
 psycopg-pool==3.3.4
 redis==8.2.1
+prometheus-client==0.27.0
 # Not used directly. 1.46.0 broke the app (issue #1); 1.46.2 verified working (PR #21). Check before upgrading.
 opentelemetry-api==1.46.2
