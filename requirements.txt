@@ -27,6 +27,8 @@ opentelemetry-api==1.46.2
     # via
     #   -r requirements.in
     #   fastapi
+prometheus-client==0.27.0
+    # via -r requirements.in
 psycopg==3.3.11
     # via -r requirements.in
 psycopg-binary==3.3.11
