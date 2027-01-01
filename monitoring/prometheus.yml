@@ -1,0 +1,9 @@
+# What Prometheus watches, and how often.
+global:
+  scrape_interval: 5s          # visit every target every 5 seconds
+
+scrape_configs:
+  - job_name: url-shortener    # becomes the label job="url-shortener" on every metric
+    metrics_path: /metrics     # the default, written out so it's easy to see
+    static_configs:
+      - targets: ["app:8000"]  # "app" = Compose service name → DNS; 8000 = port INSIDE the network

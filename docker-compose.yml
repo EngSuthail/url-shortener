@@ -44,5 +44,20 @@ services:
     restart: unless-stopped
     # no "ports:" → like Postgres, reachable only inside the Compose network
 
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d     # default is 15d, but our SLO window is 30 days
+    ports:
+      - "127.0.0.1:9090:9090"                 # this machine only: Prometheus has no login
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus           # metric history survives container deletion
+    restart: unless-stopped
+    # no depends_on: Prometheus must keep running when the app is down, to record that it is down
+
 volumes:
   pgdata:
+  prometheus_data:
