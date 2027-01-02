@@ -58,6 +58,18 @@ services:
     restart: unless-stopped
     # no depends_on: Prometheus must keep running when the app is down, to record that it is down
 
+  grafana:
+    image: grafana/grafana:13.4.1
+    environment:
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"  # don't download extra plugins at startup (saves data)
+    ports:
+      - "127.0.0.1:3000:3000"                 # this machine only
+    volumes:
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+    restart: unless-stopped
+    # no data volume: everything we need is in Git, so this container can be thrown away
+
 volumes:
   pgdata:
   prometheus_data:

@@ -1,0 +1,12 @@
+# Tells Grafana where its data comes from, so nobody has to click it in by hand.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus                # fixed ID, so our dashboard file can refer to it
+    type: prometheus
+    access: proxy                  # Grafana's server asks Prometheus, not your browser
+    url: http://prometheus:9090    # "prometheus" = Compose service name → DNS
+    isDefault: true
+    jsonData:
+      timeInterval: 5s             # same as scrape_interval in monitoring/prometheus.yml
