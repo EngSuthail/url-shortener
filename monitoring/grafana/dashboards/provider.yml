@@ -1,0 +1,9 @@
+# Tells Grafana: load every dashboard .json file you find in this folder.
+apiVersion: 1
+
+providers:
+  - name: url-shortener
+    type: file
+    allowUiUpdates: false          # Git is the source of truth, not clicks in the browser
+    options:
+      path: /etc/grafana/provisioning/dashboards

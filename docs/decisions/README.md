@@ -22,3 +22,4 @@ decision dates. New decisions (0016+) are added in the same PR as the code they 
 | 0013 | CI gate: GitHub Actions + ruleset | planned |
 | 0014 | Lock dependencies with pip-tools | planned |
 | 0015 | Supply-chain scanning: pip-audit + Dependabot | planned |
+| [0016](0016-monitor-with-prometheus-and-grafana.md) | Monitor with Prometheus and Grafana, dashboards as code | accepted |
